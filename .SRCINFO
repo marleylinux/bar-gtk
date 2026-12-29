@@ -26,6 +26,6 @@ pkgbase = bar-gtk
 	optdepends = lswt: Active Window and Window Taskbar on wlroots compositors
 	optdepends = wlrctl: Clickable Window Taskbar actions on wlroots compositors
 	source = bar-gtk-1.0.0.tar.gz::https://github.com/marleylinux/bar-gtk/archive/refs/tags/v1.0.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = 356d5f4448fd8511bbe29517a25cbc81bf3665fe70764d86bcedbd99a01197f8
 
 pkgname = bar-gtk

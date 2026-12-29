@@ -24,7 +24,7 @@ optdepends=(
   'wlrctl: Clickable Window Taskbar actions on wlroots compositors'
 )
 source=("$pkgname-$pkgver.tar.gz::https://github.com/marleylinux/bar-gtk/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('356d5f4448fd8511bbe29517a25cbc81bf3665fe70764d86bcedbd99a01197f8')
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
