@@ -4,7 +4,7 @@
 
 # bar-gtk
 
-GTK4 and Libadwaita Wayland status bar with a GUI editor. Lets you build, style, and tweak your bars and wallpaper widgets live without hand-editing config files or CSS (though you still can if you want to).
+GTK4 and Libadwaita Wayland status bar with a GUI editor. Lets you build, style, and tweak your bars and wallpaper widgets live without hand editing config files or CSS (though you still can if you want to).
 
 ## What it does
 
