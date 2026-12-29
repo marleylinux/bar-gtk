@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=bar-gtk
+Comment=Native GTK4 and Libadwaita Wayland status bar and visual studio
+Exec=bar-gtk
+Icon=com.marley.bar-gtk
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;GTK;
+Keywords=wayland;bar;panel;dock;status;workspaces;clock;hyprland;sway;niri;gtk4;widgets;
+StartupNotify=true
+StartupWMClass=com.marley.bar-gtk
