@@ -25,7 +25,7 @@ optdepends=(
   'launcher-gtk: Native GTK4 Wayland application drawer for the App Launcher module'
 )
 source=("$pkgname-$pkgver.tar.gz::https://github.com/marleylinux/bar-gtk/archive/refs/tags/v${pkgver}.tar.gz")
-sha256sums=('356d5f4448fd8511bbe29517a25cbc81bf3665fe70764d86bcedbd99a01197f8')
+sha256sums=('d90c2fa2ed1d47af15495e08665a40187009d4ea63d6debba2946ad322effd8c')
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
