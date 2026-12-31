@@ -812,6 +812,7 @@ def _open_module_config_dialog(app, entry: dict, on_saved=None) -> None:
     if mtype == "launcher":
         launcher_candidates = [
             ("Auto Detect Installed Launcher", ""),
+            ("launcher-gtk", "launcher-gtk --toggle"),
             ("Hyprlauncher", "hyprlauncher"),
             ("Fuzzel", "fuzzel"),
             ("Rofi (drun)", "rofi -show drun"),
@@ -831,7 +832,8 @@ def _open_module_config_dialog(app, entry: dict, on_saved=None) -> None:
         for lname, lcmd in launcher_candidates[1:]:
             bin_name = lcmd.split()[0]
             if shutil.which(bin_name) or cur_cmd == lcmd:
-                l_labels.append(f"{lname} ({bin_name})")
+                lbl = lname if lname.lower() == bin_name.lower() else f"{lname} ({bin_name})"
+                l_labels.append(lbl)
                 l_cmds.append(lcmd)
         l_labels.append("Custom Command")
         l_cmds.append("__custom__")
@@ -1729,15 +1731,20 @@ def _build_modules_page(app) -> Gtk.ScrolledWindow:
 
         for zkey, ztitle, zicon in zone_defs:
             hdr_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            hdr_row.append(_build_section_header(ztitle, zicon))
+            hdr_row.set_margin_top(20)
+            hdr_row.set_margin_bottom(10)
+            z_hdr = _build_section_header(ztitle, zicon)
+            z_hdr.set_margin_top(0)
+            z_hdr.set_margin_bottom(0)
+            z_hdr.set_valign(Gtk.Align.CENTER)
+            hdr_row.append(z_hdr)
             hsp = Gtk.Box()
             hsp.set_hexpand(True)
             hdr_row.append(hsp)
 
             btn_add_zone = Gtk.Button(label="+ Add Module")
             btn_add_zone.add_css_class("filter-pill")
-            btn_add_zone.set_valign(Gtk.Align.END)
-            btn_add_zone.set_margin_bottom(8)
+            btn_add_zone.set_valign(Gtk.Align.CENTER)
             btn_add_zone.connect(
                 "clicked",
                 lambda _b, zk=zkey, zt=ztitle: _open_add_module_dialog(app, bar, zk, zt, refresh_modules_page),
@@ -1870,7 +1877,7 @@ def _build_style_geometry_page(app) -> Gtk.ScrolledWindow:
     sw_global_geo = Adw.SwitchRow()
     sw_global_geo.set_title("Apply Changes to All Bars (Global)")
     sw_global_geo.set_subtitle("Edit size, margins, radius, and menus across every bar at once")
-    set_row_icon(sw_global_geo, "emblem-synchronizing-symbolic")
+    set_row_icon(sw_global_geo, "view-refresh-symbolic")
     sw_global_geo.set_active(bool(getattr(app, "_global_bar_style", False)))
 
     def _on_global_geo_toggled(sr, _s):
@@ -2149,7 +2156,7 @@ def _build_style_colors_page(app) -> Gtk.ScrolledWindow:
     sw_global_col = Adw.SwitchRow()
     sw_global_col.set_title("Apply Changes to All Bars (Global)")
     sw_global_col.set_subtitle("Edit color schemes, opacity, borders, and fonts across every bar at once")
-    set_row_icon(sw_global_col, "emblem-synchronizing-symbolic")
+    set_row_icon(sw_global_col, "view-refresh-symbolic")
     sw_global_col.set_active(bool(getattr(app, "_global_bar_style", False)))
 
     def _on_global_col_toggled(sr, _s):
@@ -2195,7 +2202,7 @@ def _build_style_colors_page(app) -> Gtk.ScrolledWindow:
                 cr.arc(w / 2.0, h / 2.0, max(1.0, r), 0.0, 2.0 * math.pi)
                 cr.set_source_rgba(c.red, c.green, c.blue, 1.0)
                 cr.fill_preserve()
-                cr.set_source_rgba(1.0, 1.0, 1.0, 0.25)
+                cr.set_source_rgba(0.5, 0.5, 0.5, 0.42)
                 cr.set_line_width(1.0)
                 cr.stroke()
 
@@ -4943,7 +4950,7 @@ def _build_tiles_manage_page(app) -> Gtk.ScrolledWindow:
     exp_gtile.set_use_markup(False)
     exp_gtile.set_title("Global Widget Style (Apply to All Widgets)")
     exp_gtile.set_subtitle("Change colors, opacity, borders, radius, alignment, or layer on every wallpaper widget at once")
-    set_row_icon(exp_gtile, "emblem-synchronizing-symbolic")
+    set_row_icon(exp_gtile, "view-refresh-symbolic")
 
     gtile_sync = {"busy": False}
     gtile_cdlg = Gtk.ColorDialog()

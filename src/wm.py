@@ -634,6 +634,7 @@ def _find_sway_focused(node: dict) -> tuple[str, str] | None:
 def detect_default_launcher() -> str:
     """Pick the first installed Wayland application launcher."""
     candidates = [
+        ("launcher-gtk", "launcher-gtk --toggle"),
         ("hyprlauncher", "hyprlauncher"),
         ("wofi", "wofi --show drun"),
         ("fuzzel", "fuzzel"),

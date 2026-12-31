@@ -43,16 +43,19 @@ BIN_DIR="/usr/bin"
 APP_DIR="/usr/share/applications"
 SCALABLE_ICON_DIR="/usr/share/icons/hicolor/scalable/apps"
 
-mkdir -p "$INSTALL_DIR/assets"
+mkdir -p "$INSTALL_DIR"
 mkdir -p "$APP_DIR"
 mkdir -p "$SCALABLE_ICON_DIR"
 
 echo "  -> Copying Python files and assets..."
+rm -rf "$INSTALL_DIR/__pycache__" "$INSTALL_DIR/assets"
 rm -f "$INSTALL_DIR"/*.py
+mkdir -p "$INSTALL_DIR/assets"
 cp src/*.py "$INSTALL_DIR/"
 cp -R src/assets/. "$INSTALL_DIR/assets/"
 chmod 644 "$INSTALL_DIR"/*.py
 chmod 755 "$INSTALL_DIR/app.py"
+python3 -m compileall -q -f -d "$INSTALL_DIR" "$INSTALL_DIR"
 find "$INSTALL_DIR/assets" -type d -exec chmod 755 {} +
 find "$INSTALL_DIR/assets" -type f -exec chmod 644 {} +
 

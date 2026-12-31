@@ -219,7 +219,7 @@ class SystemTile(DesktopTile):
         align, _xalign = _resolve_tile_align(tile_cfg)
         card = _make_tile_card(tile_cfg)
         if _tile_show_title(tile_cfg):
-            card.append(_make_tile_header(tile_cfg.get("title") or "System", "utilities-system-monitor-symbolic", align=align))
+            card.append(_make_tile_header(tile_cfg.get("title") or "System", "system-run-symbolic", align=align))
 
         metrics = Gtk.Box(
             orientation=Gtk.Orientation.HORIZONTAL if self._is_pill else Gtk.Orientation.VERTICAL,
@@ -1470,7 +1470,7 @@ class CpuUsageTile(_SingleMetricTile):
     def __init__(self, tile_cfg: dict):
         self._prev_idle = 0
         self._prev_total = 0
-        super().__init__(tile_cfg, "CPU Usage", "utilities-system-monitor-symbolic", "0%")
+        super().__init__(tile_cfg, "CPU Usage", "system-run-symbolic", "0%")
         self._tick()
         interval = max(1, int(self._cfg.get("interval", 2)))
         self.add_timer(interval * 1000, self._tick)

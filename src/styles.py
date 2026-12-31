@@ -5,14 +5,22 @@ from constants import THEME_PALETTES
 
 GUI_CSS = """
 :root {
-    --semantic-green: var(--success-color, #2ec27e);
-    --semantic-yellow: var(--warning-color, #e5a50a);
-    --semantic-red: var(--error-color, #e01b24);
+    --semantic-green: #30d158;
+    --semantic-yellow: #ffd60a;
+    --semantic-red: #ed1c24;
     --arch-sidebar-bg: color-mix(in srgb, var(--window-bg-color) 98%, var(--window-fg-color));
     --cpu-badge-fg: #4cc9f0;
-    --cpu-badge-bg: rgba(76, 201, 240, 0.12);
-    --gpu-badge-fg: #f72585;
-    --gpu-badge-bg: rgba(247, 37, 133, 0.12);
+    --cpu-badge-bg: rgba(76, 201, 240, 0.14);
+    --gpu-badge-fg: #c77dff;
+    --gpu-badge-bg: rgba(199, 125, 255, 0.14);
+    --thermal-badge-fg: #ff9f0a;
+    --thermal-badge-bg: rgba(255, 159, 10, 0.14);
+    --voltage-badge-fg: #ffd60a;
+    --voltage-badge-bg: rgba(255, 214, 10, 0.14);
+    --live-badge-fg: #30d158;
+    --live-badge-bg: rgba(48, 209, 88, 0.14);
+    --memory-badge-fg: #5ac8fa;
+    --memory-badge-bg: rgba(90, 200, 250, 0.14);
 }
 
 /* Window & Background */
@@ -58,7 +66,7 @@ window.bar-gtk-win {
 .hero-subtitle {
     font-size: 13px;
     font-weight: 700;
-    color: color-mix(in srgb, var(--window-fg-color) 45%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 62%, transparent);
 }
 
 .live-status-pill {
@@ -176,11 +184,20 @@ window.bar-gtk-win {
     color: var(--window-fg-color);
 }
 
+.log-view text {
+    background-color: transparent;
+    color: var(--window-fg-color);
+}
+
 /* Category Section Headers */
 .section-title-box {
     margin-top: 24px;
     margin-bottom: 12px;
     padding: 0 4px;
+}
+
+.section-title-box:first-child {
+    margin-top: 0;
 }
 
 .section-title-label {
@@ -190,7 +207,7 @@ window.bar-gtk-win {
 }
 
 .category-icon {
-    color: var(--accent-bg-color);
+    color: var(--accent-color);
     margin-right: 8px;
     -gtk-icon-size: 18px;
 }
@@ -222,7 +239,7 @@ window.bar-gtk-win {
     font-weight: 800;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--window-fg-color) 45%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 62%, transparent);
 }
 
 .monitor-tag-badge {
@@ -233,16 +250,23 @@ window.bar-gtk-win {
 }
 
 .monitor-tag-badge.system,
-.monitor-tag-badge.perf {
+.monitor-tag-badge.cpu {
     color: var(--cpu-badge-fg);
     background-color: var(--cpu-badge-bg);
     border: 1px solid color-mix(in srgb, var(--cpu-badge-fg) 40%, transparent);
 }
 
-.monitor-tag-badge.live {
+.monitor-tag-badge.perf,
+.monitor-tag-badge.gpu {
     color: var(--gpu-badge-fg);
     background-color: var(--gpu-badge-bg);
     border: 1px solid color-mix(in srgb, var(--gpu-badge-fg) 40%, transparent);
+}
+
+.monitor-tag-badge.live {
+    color: var(--live-badge-fg);
+    background-color: var(--live-badge-bg);
+    border: 1px solid color-mix(in srgb, var(--live-badge-fg) 40%, transparent);
 }
 
 .monitor-value-label {
@@ -255,12 +279,12 @@ window.bar-gtk-win {
 .monitor-unit-label {
     font-size: 12px;
     font-weight: bold;
-    color: color-mix(in srgb, var(--window-fg-color) 40%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 58%, transparent);
     margin-bottom: 3px;
 }
 
 .monitor-icon {
-    color: color-mix(in srgb, var(--window-fg-color) 40%, transparent);
+    color: color-mix(in srgb, var(--window-fg-color) 58%, transparent);
     margin-right: 6px;
     -gtk-icon-size: 16px;
 }
@@ -383,7 +407,14 @@ window.bar-gtk-win {
 
 .sidebar-nav-btn:hover,
 .sidebar-cat-btn:hover {
-    background-color: color-mix(in srgb, var(--window-fg-color) 5%, transparent);
+    background-color: color-mix(in srgb, var(--accent-bg-color) 9%, transparent);
+    color: var(--accent-color);
+}
+
+.sidebar-nav-btn:hover .sidebar-row-icon,
+.sidebar-cat-btn:hover .sidebar-cat-icon {
+    color: var(--accent-color);
+    opacity: 1.0;
 }
 
 .sidebar-nav-btn.active {
@@ -462,7 +493,13 @@ window.bar-gtk-win {
 }
 
 .sidebar-pinned-btn:hover {
-    background-color: color-mix(in srgb, var(--window-fg-color) 5%, transparent);
+    background-color: color-mix(in srgb, var(--accent-bg-color) 9%, transparent);
+    color: var(--accent-color);
+}
+
+.sidebar-pinned-btn:hover .sidebar-row-icon {
+    color: var(--accent-color);
+    opacity: 1.0;
 }
 
 .sidebar-pinned-btn.active {
@@ -578,7 +615,7 @@ def _contrast_fg(hex_color: str) -> str:
         c = int(s[i : i + 2], 16) / 255.0
         channels.append(c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4)
     lum = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
-    return "#111111" if lum > 0.42 else "#ffffff"
+    return "#111111" if lum > 0.32 else "#ffffff"
 
 
 def _hex_to_rgba(hex_str: str, alpha: float) -> str:
@@ -771,14 +808,23 @@ def build_theme_css(theme_key: str) -> str:
         f"--cpu-badge-bg: {palette['cpu_bg']};",
         f"--gpu-badge-fg: {palette['gpu_fg']};",
         f"--gpu-badge-bg: {palette['gpu_bg']};",
+        f"--thermal-badge-fg: {palette['thermal_fg']};",
+        f"--thermal-badge-bg: {palette['thermal_bg']};",
+        f"--voltage-badge-fg: {palette['voltage_fg']};",
+        f"--voltage-badge-bg: {palette['voltage_bg']};",
+        f"--live-badge-fg: {palette['live_fg']};",
+        f"--live-badge-bg: {palette['live_bg']};",
+        f"--memory-badge-fg: {palette['memory_fg']};",
+        f"--memory-badge-bg: {palette['memory_bg']};",
     ]
     extra_rules = []
     if theme_key != "default" and accent:
         accent_fg = palette.get("accent_fg", "#ffffff")
+        accent_text = palette.get("accent_text") or accent
         root_vars.extend([
             f"--accent-bg-color: {accent};",
             f"--accent-fg-color: {accent_fg};",
-            "--accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));",
+            f"--accent-color: {accent_text};",
         ])
         extra_rules.extend([
             ".suggested-action { background-color: var(--accent-bg-color); color: var(--accent-fg-color); }",
@@ -836,6 +882,8 @@ def build_bar_css(bar: dict, theme_key: str = "default") -> str:
         mod_bg = bg_rgba
         mod_border = f"{border_w}px solid {border_rgba}" if border_w > 0 else "none"
         mod_shadow = shadow_rule
+        btn_hover_bg = f"color-mix(in srgb, {fg_color} 14%, {bg_rgba})"
+        power_hover_bg = f"color-mix(in srgb, #ff3b30 22%, {bg_rgba})"
     else:
         shell_bg = bg_rgba
         shell_border = f"{border_w}px solid {border_rgba}" if border_w > 0 else "none"
@@ -843,6 +891,8 @@ def build_bar_css(bar: dict, theme_key: str = "default") -> str:
         mod_bg = mod_bg_rgba if mod_opacity > 0.0 else "transparent"
         mod_border = "none"
         mod_shadow = "none"
+        btn_hover_bg = f"color-mix(in srgb, {fg_color} 14%, transparent)"
+        power_hover_bg = "rgba(255, 59, 48, 0.16)"
 
     css = f"""
 {scope} {{
@@ -890,7 +940,7 @@ def build_bar_css(bar: dict, theme_key: str = "default") -> str:
 }}
 
 {scope} .bar-btn:hover {{
-    background-color: color-mix(in srgb, {fg_color} 14%, transparent);
+    background-color: {btn_hover_bg};
 }}
 
 {scope} menubutton.bar-btn > button,
@@ -983,7 +1033,7 @@ def build_bar_css(bar: dict, theme_key: str = "default") -> str:
 
 {scope} .bar-power-btn:hover {{
     color: #ff3b30;
-    background-color: rgba(255, 59, 48, 0.16);
+    background-color: {power_hover_bg};
 }}
 
 {scope} .bar-tray-box {{

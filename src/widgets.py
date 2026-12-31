@@ -67,7 +67,7 @@ def set_row_icon(row, icon_name: str) -> None:
 
 
 def _build_section_header(title: str, icon_name: str) -> Gtk.Box:
-    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=4)
     box.add_css_class("section-title-box")
 
     icon = Gtk.Image.new_from_icon_name(icon_name)

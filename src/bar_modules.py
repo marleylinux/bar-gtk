@@ -1794,7 +1794,7 @@ class TelemetryModule(BarModule):
         self._btn.add_css_class("bar-module")
         self._box = Gtk.Box(orientation=orientation, spacing=2 if self._vertical else 6)
         self._box.set_halign(Gtk.Align.CENTER)
-        self._icon = Gtk.Image.new_from_icon_name("utilities-system-monitor-symbolic")
+        self._icon = Gtk.Image.new_from_icon_name("system-run-symbolic")
         self._box.append(self._icon)
         self._lbl = Gtk.Label(label="...")
         self._lbl.set_justify(Gtk.Justification.CENTER)
@@ -3417,7 +3417,7 @@ class NotificationsModule(BarModule):
         is_vert = orientation == Gtk.Orientation.VERTICAL
         inner = Gtk.Box(orientation=orientation, spacing=2 if is_vert else 5)
         inner.set_halign(Gtk.Align.CENTER)
-        self._icon = Gtk.Image.new_from_icon_name("notifications-symbolic")
+        self._icon = Gtk.Image.new_from_icon_name("preferences-system-notifications-symbolic")
         inner.append(self._icon)
         self._lbl = Gtk.Label(label="")
         self._lbl.set_visible(False)
@@ -3549,7 +3549,7 @@ class NotificationsModule(BarModule):
             self._icon.set_from_icon_name("notifications-disabled-symbolic")
             self._btn.add_css_class("bar-dnd-active")
         else:
-            self._icon.set_from_icon_name("notifications-symbolic")
+            self._icon.set_from_icon_name("preferences-system-notifications-symbolic")
             self._btn.remove_css_class("bar-dnd-active")
 
         show_cnt = bool(self._cfg.get("show_count", True)) and count > 0
@@ -4832,7 +4832,7 @@ class CpuUsageModule(_SingleMetricBarModule):
     def __init__(self, cfg: dict, orientation: Gtk.Orientation = Gtk.Orientation.HORIZONTAL):
         self._prev_idle = 0
         self._prev_total = 0
-        super().__init__(cfg, orientation, "utilities-system-monitor-symbolic", "CPU 0%", "CPU Usage")
+        super().__init__(cfg, orientation, "system-run-symbolic", "CPU 0%", "CPU Usage")
         self._tick()
         interval = _safe_int(cfg, "interval", 2, lo=1, hi=60)
         self.add_timer(interval * 1000, self._tick)

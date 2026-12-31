@@ -23,7 +23,7 @@ TOP_NAV_ITEMS: list[tuple[str, str, str, str]] = [
 SIDEBAR_CATEGORIES: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
     (
         "Bars",
-        "preferences-desktop-display-symbolic",
+        "focus-top-bar-symbolic",
         [
             ("bars", "Bars & Monitors", "video-display-symbolic", "bars monitors edge top bottom left right layer exclusive dock workspace pin autohide auto hide template export import"),
             ("modules", "Modules & Layout", "view-list-symbolic", "modules layout zones left center right workspaces clock window launcher audio volume network wifi battery power telemetry cpu gpu ram speed usage temperature temp disk storage media player bluetooth brightness backlight keyboard caffeine awake tray notifications dnd taskbar quick settings control center divider spacer"),
@@ -31,10 +31,10 @@ SIDEBAR_CATEGORIES: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
     ),
     (
         "Bar Styling",
-        "applications-graphics-symbolic",
+        "preferences-color-symbolic",
         [
             ("style_geometry", "Size & Geometry", "view-fullscreen-symbolic", "geometry floating islands rounded height margin radius spacing padding shadow global all bars sync menu popover width"),
-            ("style_colors", "Colors & Fonts", "preferences-desktop-appearance-symbolic", "colors scheme schemes opacity background foreground border accent font family weight size icon global all bars sync"),
+            ("style_colors", "Colors & Fonts", "color-select-symbolic", "colors scheme schemes opacity background foreground border accent font family weight size icon global all bars sync"),
             ("custom_css", "Custom CSS", "document-edit-symbolic", "custom css overrides stylesheet snippets glow gradient"),
         ],
     ),
@@ -301,6 +301,9 @@ def build_main_window(app) -> Adw.ApplicationWindow:
             else:
                 info["header_btn"].remove_css_class("has-active")
 
+        if split_view.get_collapsed():
+            split_view.set_show_sidebar(False)
+
     btn_settings.connect("clicked", lambda _b: _select_page("settings"))
 
     def _on_search_changed(entry: Gtk.SearchEntry) -> None:
@@ -357,9 +360,18 @@ def build_main_window(app) -> Adw.ApplicationWindow:
         if all(t in SETTINGS_KEYWORDS for t in tokens):
             _select_page("settings")
 
+    def reset_sidebar_expanded() -> None:
+        default_open = set(app.cfg.get("ui", {}).get("sidebar_expanded") or [])
+        for cname in cat_widgets:
+            is_open = cname in default_open
+            _set_category_expanded(cname, is_open, persist=False)
+            cat_widgets[cname]["user_expanded"] = is_open
+        sidebar_search.set_text("")
+
     sidebar_search.connect("search-changed", _on_search_changed)
     sidebar_search.connect("activate", _on_search_activate)
     app.select_page = _select_page
+    app.reset_sidebar_expanded = reset_sidebar_expanded
 
     split_view.set_sidebar(sidebar_box)
 
@@ -421,6 +433,10 @@ def build_main_window(app) -> Adw.ApplicationWindow:
     toast_overlay.set_child(split_view)
     win.set_content(toast_overlay)
     app.toast_overlay = toast_overlay
+
+    bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 780sp"))
+    bp.add_setter(split_view, "collapsed", True)
+    win.add_breakpoint(bp)
 
     # Main Application Menu
     gmenu = Gio.Menu.new()

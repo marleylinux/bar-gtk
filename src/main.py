@@ -640,6 +640,8 @@ class BarGtkApp(Adw.Application):
                 finally:
                     self._applying_initial_theme = False
             self._refresh_all_bar_pages(force_css=True)
+            if hasattr(self, "reset_sidebar_expanded"):
+                self.reset_sidebar_expanded()
             self.save_and_reload("Settings reset to defaults", write_custom_css=True)
         except Exception as e:
             log.error("Factory reset failed: %s", e)

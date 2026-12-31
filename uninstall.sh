@@ -35,4 +35,4 @@ update-desktop-database -q 2>/dev/null || true
 gtk-update-icon-cache -f -t /usr/share/icons/hicolor 2>/dev/null || true
 
 echo "==> Uninstall complete."
-echo "Note: User config (~/.config/bar-gtk) and autostart (~/.config/autostart/bar-gtk.desktop) were preserved."
+echo "Note: User config (~/.config/bar-gtk), cache (~/.cache/bar-gtk), and autostart (~/.config/autostart/bar-gtk.desktop) were preserved."
